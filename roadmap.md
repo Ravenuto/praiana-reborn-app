@@ -39,3 +39,5 @@
 - [x] Corrigir e testar leitura, alteração e remoção de recados específicos por dia.
 - [x] Permitir cancelamento da própria reserva criada pelo admin, protegendo prazo, identidade e devolução única de crédito.
 - [x] Testar cancelamento e releitura sem alterar reservas ou saldos de alunas reais.
+- [x] Selecionar créditos na renovação e testar plano de 4 aulas com 6 créditos promocionais.
+- [x] Tornar o ajuste avulso de créditos atômico e verificar sem alterar saldos reais.

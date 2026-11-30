@@ -7,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, RefreshCw } from "lucide-react";
+import { Loader2, RefreshCw, Minus, Plus } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { planEndDate, getInstallments } from "@/lib/planDuration";
 import { formatSafe } from "@/lib/dates";
 import { createNotification } from "@/hooks/useNotifications";
+import { defaultRenewalCredits, validRenewalCredits } from "@/lib/renewalCredits";
 
 export default function RenewPlanDialog({ student, plans, onClose }) {
   const queryClient = useQueryClient();
@@ -23,27 +24,32 @@ export default function RenewPlanDialog({ student, plans, onClose }) {
   const [amount, setAmount] = useState(String(plans.find((p) => p.key === initialPlan)?.price_value ?? ""));
   const [saving, setSaving] = useState(false);
   const [qty, setQty] = useState(1);
+  const [creditOverride, setCreditOverride] = useState(null);
 
   const plan = plans.find((p) => p.key === planKey);
   const end = useMemo(() => (plan && start ? planEndDate(start, plan) : ""), [plan, start]);
   const installments = getInstallments(plan);
   const isSingle = !!plan && /avuls/i.test(`${plan.key} ${plan.label}`);
   const count = isSingle ? Math.max(1, qty) : 1;
-  const totalCredits = (plan?.credits ?? 0) * count;
+  const totalCredits = creditOverride ?? defaultRenewalCredits(plan, count);
 
   const changePlan = (key) => {
     setPlanKey(key);
     setQty(1);
+    setCreditOverride(null);
     setAmount(String(plans.find((p) => p.key === key)?.price_value ?? ""));
   };
   const changeQty = (n) => {
     const q = Math.max(1, Math.min(50, n || 1));
     setQty(q);
+    setCreditOverride(null);
     if (plan?.price_value != null) setAmount(String(plan.price_value * q));
   };
 
   const handleSave = async () => {
+    if (saving) return;
     if (!plan) return toast.error("Escolha um plano.");
+    if (!validRenewalCredits(totalCredits)) return toast.error("Informe uma quantidade inteira de créditos, maior ou igual a zero.");
     if (!start) return toast.error("Informe a data de início.");
     const value = Number(String(amount).replace(",", "."));
     if (!String(amount).trim() || !Number.isFinite(value) || value < 0) return toast.error("Informe um valor válido.");
@@ -135,6 +141,18 @@ export default function RenewPlanDialog({ student, plans, onClose }) {
               </div>
             </div>
           )}
+          <div>
+            <Label className="text-xs mb-1 block">Créditos a liberar</Label>
+            <div className="flex items-center gap-3">
+              <Button type="button" variant="outline" size="icon" aria-label="Diminuir créditos" title="Diminuir créditos" disabled={saving || totalCredits <= 0} onClick={() => setCreditOverride(Math.max(0, totalCredits - 1))}>
+                <Minus className="h-4 w-4" />
+              </Button>
+              <span className="w-12 text-center text-lg font-bold tabular-nums" aria-live="polite" aria-label="Total de créditos">{totalCredits}</span>
+              <Button type="button" variant="outline" size="icon" aria-label="Aumentar créditos" title="Aumentar créditos" disabled={saving} onClick={() => setCreditOverride(totalCredits + 1)}>
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="min-w-0">
               <Label className="text-xs mb-1 block">Início</Label>

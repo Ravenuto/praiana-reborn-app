@@ -27,3 +27,4 @@
 - Edit or undo applied vacation extensions only through the same admin dialog, adjusting plan_end_date by the day difference derived from the stored closure key, so changes never double-count or lose days.
 - Teachers may book a leftover spot only when the class already has at least 2 confirmed students, because classes with fewer are cancelled.
 - Admin courtesy bookings set admin_courtesy on the Booking; the booking trigger skips the debit only for admins, so refunds never follow (credit_debited=false).
+- Manual credit adjustments use an admin-checked database delta under a profile row lock, never a browser-computed balance, to prevent stale updates; renewal credit selection is saved with the cycle reset.

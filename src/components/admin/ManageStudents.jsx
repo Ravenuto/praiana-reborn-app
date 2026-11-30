@@ -386,29 +386,25 @@ export default function ManageStudents() {
   };
 
   const handleSaveCredits = async () => {
-    if (!creditDialog) return;
+    if (!creditDialog || savingCredit) return;
     setSavingCredit(true);
     const student = creditDialog.student;
-    const newCredits = Math.max(0, (student.credits || 0) + creditValue);
-    // Buscar usuário fresco do banco para ter o data atual correto
-    const [freshUser] = await base44.entities.User.filter({ email: student.email }, "-created_date", 1);
-    if (!freshUser) { toast.error("Usuário não encontrado"); setSavingCredit(false); return; }
-    // Pegar data limpo (sem data.data aninhado)
-    const cleanData = Object.fromEntries(
-      Object.entries(freshUser.data || {}).filter(([k]) => k !== 'data')
-    );
-    await base44.entities.User.update(freshUser.id, {
-      data: { ...cleanData, credits: newCredits }
-    });
-    queryClient.invalidateQueries({ queryKey: ["allUsers"] });
-    queryClient.invalidateQueries({ queryKey: ["userCredits", student.email] });
-    queryClient.invalidateQueries({ queryKey: ["myProfile", student.email] });
-    queryClient.invalidateQueries({ queryKey: ["myBookings"] });
-    queryClient.invalidateQueries({ queryKey: ["sessions"] });
-    toast.success("Créditos atualizados!");
-    setSavingCredit(false);
-    setCreditDialog(null);
-    setCreditValue(0);
+    try {
+      const { data: balance, error } = await supabase.rpc("admin_adjust_student_credits", {
+        _student_id: student.id,
+        _delta: creditValue,
+      });
+      if (error) throw error;
+      ["allUsers", "userCredits", "myProfile", "myBookings", "sessions", "creditHistory"].forEach((key) =>
+        queryClient.invalidateQueries({ queryKey: [key] }));
+      toast.success(`Créditos atualizados! Saldo: ${balance}.`);
+      setCreditDialog(null);
+      setCreditValue(0);
+    } catch (err) {
+      toast.error("Erro ao ajustar créditos: " + (err?.message || "Tente novamente."));
+    } finally {
+      setSavingCredit(false);
+    }
   };
 
   const handleToggleActive = async (student) => {
@@ -1237,7 +1233,7 @@ export default function ManageStudents() {
                 </Button>
               </div>
               <p className="text-center text-sm text-muted-foreground mb-4">
-                Novo total: <strong>{Math.max(0, (creditDialog.student.credits || 0) + creditValue)}</strong> créditos
+                Total estimado: <strong>{Math.max(0, (creditDialog.student.credits || 0) + creditValue)}</strong> créditos
               </p>
               <Button onClick={handleSaveCredits} disabled={savingCredit || creditValue === 0} className="w-full rounded-full">
                 {savingCredit ? <Loader2 className="h-4 w-4 animate-spin" /> : "Salvar"}

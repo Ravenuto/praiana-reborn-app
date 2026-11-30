@@ -207,6 +207,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_adjust_student_credits: {
+        Args: { _delta: number; _student_id: string }
+        Returns: number
+      }
       admin_place_from_waitlist: {
         Args: { _entry_id: string }
         Returns: {
