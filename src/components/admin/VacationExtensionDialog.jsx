@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Loader2 } from "lucide-react";
 import { getCredits } from "@/utils";
-import { closureDays, extensionKey, vacationCandidates } from "@/lib/vacationExtension";
+import { appliedExtensions, closureDays, editExtensionPatch, extensionKey, vacationCandidates } from "@/lib/vacationExtension";
 
 const br = (iso) => (iso ? iso.split("-").reverse().join("/") : "—");
 
@@ -19,6 +19,30 @@ export default function VacationExtensionDialog({ open, onClose, students }) {
   const [end, setEnd] = useState("2027-01-10");
   const [skip, setSkip] = useState({});
   const [saving, setSaving] = useState(false);
+  const [editEnds, setEditEnds] = useState({});
+  const applied = useMemo(() => appliedExtensions(students), [students]);
+
+  const editGroup = async (g, newEnd) => {
+    const msg = newEnd
+      ? `Mudar o fim das férias para ${br(newEnd)}? ${closureDays(g.start, newEnd) - g.days >= 0 ? "Soma" : "Desconta"} ${Math.abs(closureDays(g.start, newEnd) - g.days)} dia(s) na validade de ${g.users.length} aluna(s).`
+      : `Desfazer a extensão de ${g.days} dias de ${g.users.length} aluna(s)? A validade volta para a data anterior.`;
+    if (!window.confirm(msg)) return;
+    setSaving(true);
+    let ok = 0;
+    for (const u of g.users) {
+      const fields = editExtensionPatch(u, g.key, newEnd);
+      try {
+        await base44.entities.User.update(u.id, { ...fields, data: { ...fields } });
+        ok += 1;
+      } catch { /* continua */ }
+    }
+    setSaving(false);
+    queryClient.invalidateQueries({ queryKey: ["allUsers"] });
+    queryClient.invalidateQueries({ queryKey: ["myProfile"] });
+    if (ok === g.users.length) toast.success(newEnd ? `Férias atualizadas para ${ok} aluna(s).` : `Extensão desfeita para ${ok} aluna(s).`);
+    else toast.error(`Atualizado para ${ok} de ${g.users.length}. Tente de novo.`);
+    setEditEnds((e) => ({ ...e, [g.key]: undefined }));
+  };
 
   const days = closureDays(start, end);
   const list = useMemo(() => vacationCandidates(students, start, end, getCredits), [students, start, end]);
@@ -50,6 +74,31 @@ export default function VacationExtensionDialog({ open, onClose, students }) {
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>Estender planos por férias</DialogTitle></DialogHeader>
+        {applied.length > 0 && (
+          <div className="space-y-3">
+            <p className="text-sm font-semibold">Férias já aplicadas</p>
+            {applied.map((g) => {
+              const newEnd = editEnds[g.key] ?? g.end;
+              const changed = newEnd !== g.end && closureDays(g.start, newEnd) > 0;
+              return (
+                <div key={g.key} className="p-3 rounded-lg border border-border space-y-2 text-sm">
+                  <p className="font-medium">{br(g.start)} a {br(g.end)} · {g.days} dias · {g.users.length} aluna(s)</p>
+                  <p className="text-muted-foreground">{g.users.map((u) => u.full_name || u.email).join(", ")}</p>
+                  <div>
+                    <Label htmlFor={`vac-edit-${g.key}`}>Novo fim das férias</Label>
+                    <Input id={`vac-edit-${g.key}`} type="date" value={newEnd} min={g.start} onChange={(e) => setEditEnds((x) => ({ ...x, [g.key]: e.target.value }))} className="mobile-native-field h-9" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button size="sm" disabled={saving || !changed} onClick={() => editGroup(g, newEnd)}>Salvar nova data</Button>
+                    <Button size="sm" variant="outline" disabled={saving} onClick={() => editGroup(g, null)}>Desfazer extensão</Button>
+                  </div>
+                </div>
+              );
+            })}
+            <hr className="border-border" />
+            <p className="text-sm font-semibold">Aplicar novas férias</p>
+          </div>
+        )}
         <p className="text-sm text-muted-foreground">
           Aparecem só alunas ativas, sem pausa, com plano válido no primeiro dia e pelo menos 1 crédito. Os créditos não mudam.
         </p>

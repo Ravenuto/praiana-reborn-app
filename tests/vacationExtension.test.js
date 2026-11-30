@@ -25,3 +25,27 @@ describe("extensão por férias", () => {
     expect(vacationCandidates([u], "2026-12-23", "2027-01-10", credits)[0].applied).toBe(true);
   });
 });
+
+import { appliedExtensions, editExtensionPatch } from "../src/lib/vacationExtension";
+describe("editar férias aplicadas", () => {
+  const key = extensionKey("2026-12-23", "2027-01-10");
+  const u = { ...base, id: "a", plan_end_date: "2027-01-16", data: { vacation_extensions: [key] } };
+  it("agrupa quem recebeu", () => {
+    const [g] = appliedExtensions([u, { ...base, id: "b" }]);
+    expect(g.days).toBe(19);
+    expect(g.users.map((x) => x.id)).toEqual(["a"]);
+  });
+  it("estender até 15/01 soma só 5 dias", () => {
+    const p = editExtensionPatch(u, key, "2027-01-15");
+    expect(p.plan_end_date).toBe("2027-01-21");
+    expect(p.vacation_extensions).toEqual([extensionKey("2026-12-23", "2027-01-15")]);
+  });
+  it("voltar dia 05/01 desconta 5 dias", () => {
+    expect(editExtensionPatch(u, key, "2027-01-05").plan_end_date).toBe("2027-01-11");
+  });
+  it("desfazer devolve a data original", () => {
+    const p = editExtensionPatch(u, key, null);
+    expect(p.plan_end_date).toBe("2026-12-28");
+    expect(p.vacation_extensions).toEqual([]);
+  });
+});
