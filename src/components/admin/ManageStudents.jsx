@@ -15,6 +15,7 @@ import { UserPlus, Mail, Loader2, ShieldCheck, KeyRound, Sparkles, Plus, Minus, 
 import PaymentHistoryDialog from "@/components/admin/PaymentHistoryDialog";
 import RenewPlanDialog from "@/components/admin/RenewPlanDialog";
 import CreditHistoryDialog from "@/components/admin/CreditHistoryDialog";
+import VacationExtensionDialog from "@/components/admin/VacationExtensionDialog";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { addDaysISO, getDurationDays, daysLeft, durationLabel, getInstallments, planEndDate } from "@/lib/planDuration";
@@ -63,6 +64,7 @@ export default function ManageStudents() {
   const [pauseTarget, setPauseTarget] = useState(null);
   const [pauseStart, setPauseStart] = useState("");
   const [pauseUntil, setPauseUntil] = useState("");
+  const [vacationOpen, setVacationOpen] = useState(false);
 
 
   const { data: plans = [] } = useQuery({
@@ -664,6 +666,9 @@ export default function ManageStudents() {
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => setManualDialog(true)} className="gap-2">
             <UserPlus className="h-4 w-4" /> Cadastro completo
+          </Button>
+          <Button variant="outline" onClick={() => setVacationOpen(true)} className="gap-2">
+            <Pause className="h-4 w-4" /> Estender planos por férias
           </Button>
         </div>
       </div>
@@ -1380,6 +1385,7 @@ export default function ManageStudents() {
         </Dialog>
       )}
       <CreditHistoryDialog student={creditHistory} onClose={() => setCreditHistory(null)} />
+      <VacationExtensionDialog open={vacationOpen} onClose={() => setVacationOpen(false)} students={students} />
     </div>
   );
 }
