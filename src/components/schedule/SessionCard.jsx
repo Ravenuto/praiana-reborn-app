@@ -96,6 +96,8 @@ export default function SessionCard({
                 <span className="text-xs text-muted-foreground">Turma cheia</span>
               ) : !locked ? (
                 <span className="text-[11px] text-muted-foreground text-right max-w-[9rem]">Vaga para professora libera {bookingMinHours}h antes da aula</span>
+              ) : bookingCount < 2 ? (
+                <span className="text-[11px] text-muted-foreground text-right max-w-[11rem]">Aula cancelada por não atingir o número mínimo de 2 alunas</span>
               ) : (
                 <Button size="sm" onClick={onBook} disabled={isLoading} className="rounded-full px-5 text-sm h-8">
                   {isLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Reservar"}

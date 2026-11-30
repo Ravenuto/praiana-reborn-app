@@ -233,6 +233,11 @@ export default function Schedule() {
           setLoadingSession(null);
           return;
         }
+        if ((bookingCountMap[session.id] || 0) < 2) {
+          toast.error("Aula cancelada por não atingir o número mínimo de 2 alunas.", { duration: 5000 });
+          setLoadingSession(null);
+          return;
+        }
       } else if (user?.role !== "admin") {
         if (!isFree && currentCredits <= 0) {
           toast.error("Você não tem créditos disponíveis. Entre em contato para renovar seu plano.", { duration: 5000 });
