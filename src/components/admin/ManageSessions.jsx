@@ -84,6 +84,7 @@ export default function ManageSessions({ instructorFilter = "", canCreate = true
   const [studentId, setStudentId] = useState("");
   const [guestName, setGuestName] = useState("");
   const [guestType, setGuestType] = useState("experimental");
+  const [courtesy, setCourtesy] = useState(false);
   const [rosterBusy, setRosterBusy] = useState(false);
   const [removeTarget, setRemoveTarget] = useState(null);
   const [waitlistRemoveTarget, setWaitlistRemoveTarget] = useState(null);
@@ -198,9 +199,10 @@ export default function ManageSessions({ instructorFilter = "", canCreate = true
     if (participantMode === "guest" && !guestName.trim()) return toast.error("Informe o nome da participante.");
     setRosterBusy(true);
     try {
-      await addManualBooking({ session: rosterSession, date: selectedDate, student, guestName, guestType });
+      await addManualBooking({ session: rosterSession, date: selectedDate, student, guestName, guestType, courtesy });
       invalidateManualBookings(queryClient);
       setStudentId("");
+      setCourtesy(false);
       setGuestName("");
       toast.success("Participante adicionada à aula.");
     } catch (error) {
@@ -512,7 +514,7 @@ export default function ManageSessions({ instructorFilter = "", canCreate = true
                   </div>
                   <div className="flex gap-1 shrink-0">
                     {canCreate && (
-                      <Button variant="outline" size="sm" className="gap-1 text-xs" onClick={() => { setRosterSession(s); setStudentId(""); setGuestName(""); }}>
+                      <Button variant="outline" size="sm" className="gap-1 text-xs" onClick={() => { setRosterSession(s); setStudentId(""); setGuestName(""); setCourtesy(false); }}>
                         <Users className="h-4 w-4" /> Alunas
                       </Button>
                     )}
@@ -591,6 +593,12 @@ export default function ManageSessions({ instructorFilter = "", canCreate = true
                     {activeStudents.map((student) => <SelectItem key={student.id} value={student.id}>{student.full_name || student.email} · {getCredits(student)} crédito(s)</SelectItem>)}
                   </SelectContent>
                 </Select>
+                {studentId && (
+                  <label className="flex items-center gap-2 text-sm pt-1 cursor-pointer">
+                    <input type="checkbox" checked={courtesy} onChange={(e) => setCourtesy(e.target.checked)} />
+                    Não descontar crédito (cortesia / degustação)
+                  </label>
+                )}
               </div>
             ) : (
               <div className="space-y-3">

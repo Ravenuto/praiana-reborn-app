@@ -119,7 +119,7 @@ export default function AttendanceBySchedule({ initialDate = "", instructorFilte
     try {
       const session = addStudentDialog.session;
        const student = addStudentForm.isAvulsa ? null : activeStudents.find(s => s.id === addStudentForm.selectedUserId);
-       await addManualBooking({ session, date: selectedDate, student, guestName: addStudentForm.guestName, guestType: addStudentForm.guestType });
+       await addManualBooking({ session, date: selectedDate, student, guestName: addStudentForm.guestName, guestType: addStudentForm.guestType, courtesy: Boolean(addStudentForm.courtesy) });
        invalidateManualBookings(queryClient);
        toast.success("Participante adicionada!");
       setAddStudentDialog(null);
@@ -335,6 +335,13 @@ export default function AttendanceBySchedule({ initialDate = "", instructorFilte
                       </p>
                     ) : null;
                   })()}
+                  {addStudentForm.selectedUserId && (
+                    <label className="flex items-center gap-2 text-sm mt-2 cursor-pointer">
+                      <input type="checkbox" checked={Boolean(addStudentForm.courtesy)} onChange={(e) => setAddStudentForm(f => ({ ...f, courtesy: e.target.checked }))} />
+                      Não descontar crédito (cortesia / degustação)
+                    </label>
+                  )}
+                  
                 </div>
               )}
               {addStudentForm.isAvulsa && (

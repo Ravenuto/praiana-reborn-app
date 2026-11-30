@@ -127,6 +127,13 @@
       "when": 1795781342827,
       "tag": "0017_teacher_hourly_rates",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796047452251,
+      "tag": "0018_admin_courtesy_booking",
+      "breakpoints": true
     }
   ]
 }

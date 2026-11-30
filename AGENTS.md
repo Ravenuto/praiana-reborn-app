@@ -26,3 +26,4 @@
 - Extend plan validity for studio vacations only through the admin bulk preview (vacationExtension helper), applied on demand, for active unpaused students with valid plans and credits on the first closed day, tagging each profile with the closure key so it never extends twice; closures themselves never change plans.
 - Edit or undo applied vacation extensions only through the same admin dialog, adjusting plan_end_date by the day difference derived from the stored closure key, so changes never double-count or lose days.
 - Teachers may book a leftover spot only when the class already has at least 2 confirmed students, because classes with fewer are cancelled.
+- Admin courtesy bookings set admin_courtesy on the Booking; the booking trigger skips the debit only for admins, so refunds never follow (credit_debited=false).
