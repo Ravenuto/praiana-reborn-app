@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
+import { Calendar } from "@/components/ui/calendar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserPlus, Mail, Loader2, ShieldCheck, KeyRound, Sparkles, Plus, Minus, Trash2, Pencil, Search, ChevronDown, ChevronUp, DollarSign, Pause, Play, RefreshCw, History } from "lucide-react";
 import PaymentHistoryDialog from "@/components/admin/PaymentHistoryDialog";
@@ -1265,15 +1266,50 @@ export default function ManageStudents() {
             <p className="text-sm text-muted-foreground">
               {pauseTarget?.full_name || pauseTarget?.email}
             </p>
-            <div className="space-y-1.5">
-              <Label className="text-xs">Início da pausa</Label>
-              <Input type="date" value={pauseStart} onChange={(e) => setPauseStart(e.target.value)} className="h-9 w-[160px]" />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs">Previsão de retorno (opcional)</Label>
-              <Input type="date" value={pauseUntil} onChange={(e) => setPauseUntil(e.target.value)} className="h-9 w-[160px]" />
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground">
+                {!pauseStart ? "Toque no dia em que a pausa começa." : !pauseUntil ? "Agora toque no dia do retorno (ou deixe sem retorno)." : "Período selecionado. Toque em outro dia para recomeçar."}
+              </p>
+              <div className="flex justify-center rounded-lg border">
+                <Calendar
+                  mode="range"
+                  locale={ptBR}
+                  defaultMonth={pauseStart ? new Date(pauseStart + "T12:00:00") : new Date()}
+                  selected={{ from: pauseStart ? new Date(pauseStart + "T12:00:00") : undefined, to: pauseUntil ? new Date(pauseUntil + "T12:00:00") : undefined }}
+                  onDayClick={(day) => {
+                    const iso = format(day, "yyyy-MM-dd");
+                    if (!pauseStart || pauseUntil || iso <= pauseStart) { setPauseStart(iso); setPauseUntil(""); }
+                    else setPauseUntil(iso);
+                  }}
+                  className="p-3 pointer-events-auto"
+                  classNames={{
+                    root: "relative", months: "relative", month: "space-y-3",
+                    month_caption: "flex justify-center items-center h-8 text-sm font-semibold capitalize",
+                    nav: "absolute top-0 inset-x-0 flex justify-between z-10",
+                    button_previous: "h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-muted",
+                    button_next: "h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-muted",
+                    chevron: "h-4 w-4 fill-current",
+                    month_grid: "border-collapse", weekdays: "flex", weekday: "w-9 text-[0.75rem] font-normal text-muted-foreground",
+                    week: "flex mt-1", day: "h-9 w-9 p-0 text-center text-sm",
+                    day_button: "h-9 w-9 rounded-md hover:bg-muted",
+                    selected: "bg-primary/20", range_start: "!bg-primary text-primary-foreground rounded-l-md",
+                    range_end: "!bg-primary text-primary-foreground rounded-r-md", range_middle: "bg-primary/20 rounded-none",
+                    today: "font-bold text-primary", outside: "text-muted-foreground opacity-50", disabled: "opacity-40", hidden: "invisible",
+                  }}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="rounded-md bg-muted/50 p-2">
+                  <p className="text-muted-foreground">Início da pausa</p>
+                  <p className="font-semibold">{pauseStart ? format(new Date(pauseStart + "T12:00:00"), "dd/MM/yyyy") : "—"}</p>
+                </div>
+                <div className="rounded-md bg-muted/50 p-2">
+                  <p className="text-muted-foreground">Retorno</p>
+                  <p className="font-semibold">{pauseUntil ? format(new Date(pauseUntil + "T12:00:00"), "dd/MM/yyyy") : "Sem data"}</p>
+                </div>
+              </div>
               <p className="text-[11px] text-muted-foreground">
-                Deixe em branco para pausa sem data definida. Os dias parados são somados na validade automaticamente.
+                Sem retorno marcado, a pausa fica sem data definida. Os dias parados são somados na validade automaticamente.
               </p>
             </div>
             <div className="flex justify-end gap-2">
