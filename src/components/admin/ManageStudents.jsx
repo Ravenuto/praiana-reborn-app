@@ -505,7 +505,11 @@ export default function ManageStudents() {
       try {
         const bookings = await base44.entities.Booking.filter({ student_email: student.email });
         const today = new Date().toISOString().slice(0, 10);
-        const future = bookings.filter((b) => (b.session_date || "") >= today && b.status !== "cancelada");
+        const from = startISO > today ? startISO : today;
+        const future = bookings.filter((b) => {
+          const d = b.session_date || "";
+          return d >= from && (!untilISO || d < untilISO) && b.status !== "cancelada";
+        });
         for (const b of future) {
           await base44.entities.Booking.delete(b.id);
           cancelled += 1;

@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { createNotification } from "@/hooks/useNotifications";
 import { getCredits } from "@/utils";
+import { isPausedOn } from "@/lib/planPause";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { getStudioSettings } from "@/lib/studioSettings";
 import RaissaBlobs from "@/components/shared/RaissaBlobs";
@@ -83,7 +84,7 @@ export default function Schedule() {
     return { min: format(start, "yyyy-MM-dd"), max };
   }, [userData, user]);
 
-  const isPaused = (userData?.data?.plan_paused ?? userData?.plan_paused) === true && !isTeacher && user?.role !== "admin";
+  const isPaused = isPausedOn({ ...(userData || {}), ...(userData?.data || {}) }, selectedDate) && !isTeacher && user?.role !== "admin";
   const pausedAt = userData?.data?.plan_paused_at || userData?.plan_paused_at || null;
 
   const isDateAllowed = (dateStr) => {

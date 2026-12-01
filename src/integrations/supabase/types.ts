@@ -19,16 +19,17 @@ export type Database = {
           collection: string
           created_at: string
           created_date: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           owner_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           collection: string
           created_at?: string
           created_date?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           owner_id?: string | null
           updated_at?: string
@@ -37,7 +38,7 @@ export type Database = {
           collection?: string
           created_at?: string
           created_date?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           owner_id?: string | null
           updated_at?: string
@@ -53,6 +54,7 @@ export type Database = {
           old_credits: number | null
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
@@ -76,6 +78,7 @@ export type Database = {
           key: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           token: string
@@ -97,6 +100,7 @@ export type Database = {
           plan_key: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           created_at?: string
@@ -133,7 +137,7 @@ export type Database = {
           avatar_url: string
           created_at: string
           credits_remaining: number
-          data: Json
+          data: NonNullable<Json>
           email: string
           full_name: string
           id: string
@@ -145,12 +149,13 @@ export type Database = {
           plan_status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active_plan_id?: string | null
           avatar_url?: string
           created_at?: string
           credits_remaining?: number
-          data?: Json
+          data?: NonNullable<Json>
           email: string
           full_name?: string
           id: string
@@ -167,7 +172,7 @@ export type Database = {
           avatar_url?: string
           created_at?: string
           credits_remaining?: number
-          data?: Json
+          data?: NonNullable<Json>
           email?: string
           full_name?: string
           id?: string
@@ -188,6 +193,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -222,8 +228,11 @@ export type Database = {
           student_name: string
         }[]
       }
-      expire_plan_credits: { Args: never; Returns: number }
-      expire_waitlist_holds: { Args: never; Returns: number }
+      expire_plan_credits: { Args: Record<PropertyKey, never>; Returns: number }
+      expire_waitlist_holds: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -232,6 +241,7 @@ export type Database = {
         Returns: boolean
       }
       leave_waitlist: { Args: { _entry_id: string }; Returns: number }
+      plan_paused_on: { Args: { _data: Json; _date: string }; Returns: boolean }
       promote_waitlist:
         | {
             Args: { _session_date: string; _session_id: string }

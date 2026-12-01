@@ -28,3 +28,4 @@
 - Teachers may book a leftover spot only when the class already has at least 2 confirmed students, because classes with fewer are cancelled.
 - Admin courtesy bookings set admin_courtesy on the Booking; the booking trigger skips the debit only for admins, so refunds never follow (credit_debited=false).
 - Manual credit adjustments use an admin-checked database delta under a profile row lock, never a browser-computed balance, to prevent stale updates; renewal credit selection is saved with the cycle reset.
+- Plan pauses apply only from plan_paused_at to before plan_pause_until (plan_paused_on/isPausedOn), cancelling only bookings in range, so future pauses never touch earlier classes.

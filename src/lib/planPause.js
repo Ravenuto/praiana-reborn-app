@@ -35,3 +35,15 @@ export function daysBetweenISO(aISO, bISO) {
 }
 
 export const pauseToday = todayISO;
+
+// A pausa só vale entre plan_paused_at (inclusive) e plan_pause_until (exclusive).
+export function isPausedOn(u, dateISO) {
+  const d = normalizeUser(u);
+  if (d.plan_paused !== true) return false;
+  const day = String(dateISO || "").slice(0, 10);
+  const start = String(d.plan_paused_at || "").slice(0, 10);
+  const until = String(d.plan_pause_until || "").slice(0, 10);
+  if (start && day < start) return false;
+  if (until && day >= until) return false;
+  return true;
+}

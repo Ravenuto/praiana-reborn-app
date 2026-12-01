@@ -141,6 +141,13 @@
       "when": 1796061660583,
       "tag": "0019_admin_atomic_credit_adjustment",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796163797395,
+      "tag": "0020_date_aware_plan_pause",
+      "breakpoints": true
     }
   ]
 }
