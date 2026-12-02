@@ -7,8 +7,14 @@ export function normalizeUser(u) {
   return { ...(u || {}), ...((u && u.data) || {}) };
 }
 
-export function isPlanPaused(u) {
-  return normalizeUser(u).plan_paused === true;
+export function isPlanPaused(u, dateISO = todayISO()) {
+  return isPausedOn(u, dateISO);
+}
+
+export function isPauseScheduled(u, dateISO = todayISO()) {
+  const d = normalizeUser(u);
+  const start = String(d.plan_paused_at || "").slice(0, 10);
+  return d.plan_paused === true && start !== "" && String(dateISO).slice(0, 10) < start;
 }
 
 export function pausedSince(u) {

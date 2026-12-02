@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { formatSafe } from "@/lib/dates";
 import { daysLeft } from "@/lib/planDuration";
+import { isPlanPaused, isPauseScheduled, normalizeUser } from "@/lib/planPause";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -84,6 +85,9 @@ export default function Profile() {
 
   const entityData = userEntity?.data || {};
   const currentUser = userEntity || userData || user;
+  const pauseData = normalizeUser(currentUser);
+  const paused = isPlanPaused(currentUser);
+  const pauseScheduled = isPauseScheduled(currentUser);
   const plan = entityData?.plan || currentUser?.plan || "4_aulas";
   const planFromDb = studioPlans.find((p) => p.key === plan);
   const planData = planFromDb
@@ -191,11 +195,21 @@ export default function Profile() {
       </div>
 
       {/* Plano pausado */}
-      {!isTeacher && entityData?.plan_paused === true && (
+      {!isTeacher && pauseScheduled && (
+        <div className="mb-3 border border-primary/30 bg-primary/10 p-4 text-center">
+          <p className="font-heading font-bold text-primary">Pausa agendada</p>
+          <p className="text-sm text-foreground mt-1">
+            Início em {formatSafe(pauseData.plan_paused_at, "dd/MM/yyyy")}
+            {pauseData.plan_pause_until ? ` · Retorno em ${formatSafe(pauseData.plan_pause_until, "dd/MM/yyyy")}` : ""}.
+            {" "}Seu plano continua ativo até o início da pausa.
+          </p>
+        </div>
+      )}
+      {!isTeacher && paused && (
         <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-900/10 dark:border-amber-800 p-4 text-center">
           <p className="font-heading font-bold text-amber-700 dark:text-amber-400">Plano pausado</p>
           <p className="text-sm text-amber-600/90 mt-1">
-            {entityData.plan_paused_at ? `Pausado desde ${formatSafe(entityData.plan_paused_at, "dd/MM/yyyy")}. ` : ""}
+            {pauseData.plan_paused_at ? `Pausado desde ${formatSafe(pauseData.plan_paused_at, "dd/MM/yyyy")}. ` : ""}
             Os dias parados serão somados na validade quando o plano voltar.
           </p>
         </div>

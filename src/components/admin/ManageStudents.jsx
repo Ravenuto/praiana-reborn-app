@@ -20,7 +20,7 @@ import VacationExtensionDialog from "@/components/admin/VacationExtensionDialog"
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { addDaysISO, getDurationDays, daysLeft, durationLabel, getInstallments, planEndDate } from "@/lib/planDuration";
-import { pausedDays, pauseToday, daysBetweenISO } from "@/lib/planPause";
+import { pausedDays, pauseToday, daysBetweenISO, isPlanPaused, isPauseScheduled } from "@/lib/planPause";
 import { promoteFromWaitlist } from "@/lib/waitlist";
 import { rateFor } from "@/lib/classesTaught";
 const brl = (c) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -484,6 +484,7 @@ export default function ManageStudents() {
 
   const doPause = async (student, startISO, untilISO) => {
     const data = student.data || {};
+    const scheduled = startISO > pauseToday();
     const expected = untilISO ? daysBetweenISO(startISO, untilISO) : 0;
     const currentEnd = student.plan_end_date || data.plan_end_date || "";
     const nextEnd = expected > 0 && currentEnd ? addDaysISO(currentEnd, expected) : currentEnd;
@@ -526,8 +527,10 @@ export default function ManageStudents() {
         await base44.entities.Notification.create({
           user_email: student.email,
           type: "plan_paused",
-          title: "Plano pausado",
-          message: "Seu plano está pausado. Quando voltar, os dias parados serão somados na validade.",
+          title: scheduled ? "Pausa agendada" : "Plano pausado",
+          message: scheduled
+            ? `Sua pausa começa em ${safeFormat(startISO, "dd/MM/yyyy")}${untilISO ? `, com retorno em ${safeFormat(untilISO, "dd/MM/yyyy")}` : ""}. Até lá, seu plano continua ativo.`
+            : "Seu plano está pausado. Quando voltar, os dias parados serão somados na validade.",
           link: "/perfil",
           read: false,
         });
@@ -540,7 +543,8 @@ export default function ManageStudents() {
         ? ` +${expected} dia(s) na validade (até ${safeFormat(nextEnd, "dd/MM")}).`
         : "";
       toast.success(
-        (cancelled > 0 ? `Plano pausado. ${cancelled} reserva(s) futura(s) cancelada(s).` : "Plano pausado.") + extra
+        (scheduled ? "Pausa agendada." : "Plano pausado.") +
+        (cancelled > 0 ? ` ${cancelled} reserva(s) no período da pausa cancelada(s).` : "") + extra
       );
     } catch {
       toast.error("Erro ao pausar o plano");
@@ -714,7 +718,9 @@ export default function ManageStudents() {
             const info = planInfo[plan] || planInfo["4_aulas"];
             const isActive = student.is_active !== false;
             const isExpanded = expandedId === student.id;
-            const isPaused = (student.data?.plan_paused ?? student.plan_paused) === true;
+            const isPaused = isPlanPaused(student);
+            const isScheduled = isPauseScheduled(student);
+            const hasPause = (student.data?.plan_paused ?? student.plan_paused) === true;
 
             return (
               <div key={student.id} className="rounded-xl border border-border bg-card overflow-hidden">
@@ -727,12 +733,17 @@ export default function ManageStudents() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="font-semibold text-base truncate leading-tight">{student.full_name || <span className="text-muted-foreground italic text-sm">Sem nome</span>}</p>
-                        {isActive && !student.is_invited && <Badge className="bg-green-100 text-green-700 border-0 text-xs">Ativa</Badge>}
+                        {isActive && !isPaused && !student.is_invited && <Badge className="bg-green-100 text-green-700 border-0 text-xs">Ativa</Badge>}
                         {student.must_change_password && <Badge variant="secondary" className="text-xs">Aguardando senha</Badge>}
                         {!isActive && !student.is_invited && <Badge className="bg-red-100 text-red-700 border-0 text-xs">Inativa</Badge>}
                         {isPaused && !student.is_invited && (
                           <Badge className="bg-amber-100 text-amber-700 border-0 text-xs gap-1">
-                            <Pause className="h-3 w-3" /> Pausado{pausedDays(student.data?.plan_paused_at || student.plan_paused_at) > 0 ? ` · ${pausedDays(student.data?.plan_paused_at || student.plan_paused_at)}d` : ""}
+                            <Pause className="h-3 w-3" /> Pausada{pausedDays(student.data?.plan_paused_at || student.plan_paused_at) > 0 ? ` · ${pausedDays(student.data?.plan_paused_at || student.plan_paused_at)}d` : ""}
+                          </Badge>
+                        )}
+                        {isScheduled && !student.is_invited && (
+                          <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary text-xs gap-1 whitespace-normal">
+                            <Pause className="h-3 w-3 shrink-0" /> Pausa agendada ({safeFormat(student.data?.plan_paused_at || student.plan_paused_at, "dd/MM")}{(student.data?.plan_pause_until || student.plan_pause_until) ? ` a ${safeFormat(student.data?.plan_pause_until || student.plan_pause_until, "dd/MM")}` : ""})
                           </Badge>
                         )}
                       </div>
@@ -830,13 +841,13 @@ export default function ManageStudents() {
                       variant="ghost"
                       size="sm"
                       className="h-8 w-8 p-0"
-                      title={isPaused ? "Retomar plano" : "Pausar plano"}
+                      title={isScheduled ? "Cancelar pausa agendada" : hasPause ? "Retomar plano" : "Pausar plano"}
                       onClick={() => handleTogglePause(student)}
                       disabled={student.is_invited || pausingId === student.id}
                     >
                       {pausingId === student.id
                         ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        : isPaused
+                        : hasPause
                           ? <Play className="h-3.5 w-3.5 text-green-600" />
                           : <Pause className="h-3.5 w-3.5 text-amber-600" />}
                     </Button>

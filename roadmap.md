@@ -41,3 +41,4 @@
 - [x] Testar cancelamento e releitura sem alterar reservas ou saldos de alunas reais.
 - [x] Selecionar créditos na renovação e testar plano de 4 aulas com 6 créditos promocionais.
 - [x] Tornar o ajuste avulso de créditos atômico e verificar sem alterar saldos reais.
+- [x] Diferenciar pausa agendada de ativa no cadastro e perfil, verificando o período de 08/12 a 23/12 sem alterar dados reais.
