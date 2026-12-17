@@ -24,6 +24,25 @@ describe("extensão por férias", () => {
     const u = { ...base, id: "a", data: { vacation_extensions: [extensionKey("2026-12-23", "2027-01-10")] } };
     expect(vacationCandidates([u], "2026-12-23", "2027-01-10", credits)[0].applied).toBe(true);
   });
+  it("soma as férias à validade já estendida pela pausa futura de Eliane", () => {
+    const u = { ...base, id: "eliane", plan_end_date: "2027-04-19", data: {
+      plan_paused: true, plan_paused_at: "2027-01-11", plan_pause_until: "2027-01-25", plan_pause_credited_days: 14,
+    } };
+    const list = vacationCandidates([u], "2026-12-24", "2027-01-10", credits);
+    expect(list).toHaveLength(1);
+    expect(list[0].newEnd).toBe("2027-05-07");
+    expect(u.data.plan_pause_credited_days).toBe(14);
+  });
+  it("inclui pausa encerrada antes das férias, inclusive retorno no primeiro dia", () => {
+    const u = { ...base, data: { plan_paused: true, plan_paused_at: "2026-12-08", plan_pause_until: "2026-12-24" } };
+    expect(vacationCandidates([u], "2026-12-24", "2027-01-10", credits)).toHaveLength(1);
+  });
+  it("exclui pausa em vigor no primeiro dia, inclusive quando começa nesse dia", () => {
+    const users = ["2026-12-08", "2026-12-24"].map((start) => ({
+      ...base, data: { plan_paused: true, plan_paused_at: start, plan_pause_until: "2027-01-25" },
+    }));
+    expect(vacationCandidates(users, "2026-12-24", "2027-01-10", credits)).toHaveLength(0);
+  });
 });
 
 import { appliedExtensions, editExtensionPatch } from "../src/lib/vacationExtension";

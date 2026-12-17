@@ -1,7 +1,7 @@
 // Extensão de validade dos planos por férias/recesso do estúdio.
-// Só entra quem chega no início do fechamento com plano válido, sem pausa e com créditos.
+// Só entra quem chega no início do fechamento com plano válido, sem pausa naquele dia e com créditos.
 import { addDaysISO } from "@/lib/planDuration";
-import { daysBetweenISO } from "@/lib/planPause";
+import { daysBetweenISO, isPausedOn } from "@/lib/planPause";
 
 export const extensionKey = (startISO, endISO) => `${startISO}_${endISO}`;
 
@@ -24,7 +24,7 @@ export function vacationCandidates(users, startISO, endISO, getCredits) {
       const applied = (field(u, "vacation_extensions") || []).includes(key);
       const eligible =
         u.is_active !== false &&
-        field(u, "plan_paused") !== true &&
+        !isPausedOn(u, startISO) &&
         !!end && end >= startISO &&
         credits >= 1;
       if (!eligible) return null;

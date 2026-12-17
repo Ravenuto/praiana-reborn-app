@@ -100,7 +100,7 @@ export default function VacationExtensionDialog({ open, onClose, students }) {
           </div>
         )}
         <p className="text-sm text-muted-foreground">
-          Aparecem só alunas ativas, sem pausa, com plano válido no primeiro dia e pelo menos 1 crédito. Os créditos não mudam.
+          Aparecem só alunas ativas, com plano válido, pelo menos 1 crédito e sem pausa no primeiro dia das férias. Uma pausa agendada para depois não impede a extensão. Os créditos não mudam.
         </p>
         <div className="grid grid-cols-2 gap-3">
           <div><Label htmlFor="vac-start">Início</Label><Input id="vac-start" type="date" value={start} onChange={(e) => setStart(e.target.value)} className="mobile-native-field h-9" /></div>
