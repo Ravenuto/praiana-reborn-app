@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Pencil, Plus, Star, Trash2, Loader2, CheckCircle2, GripVertical } from "lucide-react";
+import { Pencil, Plus, Star, Trash2, Loader2, CheckCircle2, GripVertical, ArrowUp, ArrowDown } from "lucide-react";
 import { toast } from "sonner";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import { DURATION_PRESETS, DEFAULT_DURATION_DAYS, getDurationDays, durationLabel, installmentsFromDays, getInstallments, priceMain, priceTotalLabel, perClassLabel } from "@/lib/planDuration";
@@ -17,13 +17,14 @@ const EMPTY = {
   label: "", price_value: 0, credits: 1, duration_days: DEFAULT_DURATION_DAYS, installments: 1,
   highlight: false, is_active: true, benefits: [""],
 };
+const NO_PLANS = [];
 
 export default function ManagePlansAdmin() {
   const queryClient = useQueryClient();
   const [dialog, setDialog] = useState(null); // null | { plan?, form }
   const [saving, setSaving] = useState(false);
 
-  const { data: plans = [], isLoading } = useQuery({
+  const { data: plans = NO_PLANS, isLoading } = useQuery({
     queryKey: ["studioPlans"],
     queryFn: () => base44.entities.StudioPlan.list(),
   });
@@ -89,6 +90,16 @@ export default function ManagePlansAdmin() {
 
   const addBenefit = () =>
     setDialog((d) => ({ ...d, form: { ...d.form, benefits: [...d.form.benefits, ""] } }));
+
+  const moveBenefit = (idx, direction) =>
+    setDialog((d) => {
+      if (!d) return d;
+      const nextIndex = idx + direction;
+      const benefits = [...d.form.benefits];
+      if (nextIndex < 0 || nextIndex >= benefits.length) return d;
+      [benefits[idx], benefits[nextIndex]] = [benefits[nextIndex], benefits[idx]];
+      return { ...d, form: { ...d.form, benefits } };
+    });
 
   const removeBenefit = (idx) =>
     setDialog((d) => {
@@ -342,11 +353,14 @@ export default function ManagePlansAdmin() {
 
               <div>
                 <Label className="text-xs mb-2 block">Benefícios</Label>
+                <p className="text-xs text-muted-foreground mb-2">Use as setas para mudar a ordem. A ordem será salva junto com o plano.</p>
                 <div className="space-y-2">
                   {dialog.form.benefits.map((b, i) => (
-                    <div key={i} className="flex gap-2">
-                      <Input value={b} onChange={(e) => setBenefit(i, e.target.value)} className="h-8 text-sm flex-1" placeholder={`Benefício ${i + 1}`} />
-                      <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-destructive" onClick={() => removeBenefit(i)}>✕</Button>
+                    <div key={i} className="flex gap-1 items-center">
+                      <Input value={b} onChange={(e) => setBenefit(i, e.target.value)} className="h-8 text-sm flex-1 min-w-0" placeholder={`Benefício ${i + 1}`} aria-label={`Benefício ${i + 1}`} />
+                      <Button type="button" size="sm" variant="ghost" className="h-8 w-8 p-0 shrink-0" aria-label={`Mover benefício ${i + 1} para cima`} disabled={i === 0} onClick={() => moveBenefit(i, -1)}><ArrowUp className="h-4 w-4" /></Button>
+                      <Button type="button" size="sm" variant="ghost" className="h-8 w-8 p-0 shrink-0" aria-label={`Mover benefício ${i + 1} para baixo`} disabled={i === dialog.form.benefits.length - 1} onClick={() => moveBenefit(i, 1)}><ArrowDown className="h-4 w-4" /></Button>
+                      <Button type="button" size="sm" variant="ghost" className="h-8 w-8 p-0 shrink-0 text-destructive" aria-label={`Remover benefício ${i + 1}`} onClick={() => removeBenefit(i)}>✕</Button>
                     </div>
                   ))}
                   <Button size="sm" variant="outline" className="text-xs h-7 gap-1" onClick={addBenefit}>
