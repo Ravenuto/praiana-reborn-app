@@ -206,6 +206,10 @@
   letter-spacing: 0.3em;
   color: var(--brand-ocean);
 }
+/* Título do plano em laranja da marca (usado nos cards de Planos) */
+.eyebrow-gold {
+  color: var(--brand-gold);
+}
 .h-raissa {
   font-family: var(--font-heading-value);
   font-style: italic;

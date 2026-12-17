@@ -72,7 +72,7 @@ export default function Plans() {
                   </div>
                 )}
                 <div>
-                  <p className="eyebrow">{plan.label}</p>
+                  <p className="eyebrow eyebrow-gold">{plan.label}</p>
                   <p className="font-heading italic text-4xl mt-2 text-primary">
                     {priceMain(plan.price_value, getInstallments(plan))}
                   </p>
