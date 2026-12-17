@@ -199,7 +199,6 @@ export default function ManagePlansAdmin() {
                                 {priceTotalLabel(plan.price_value, getInstallments(plan)) && (
                                   <p className="text-xs text-muted-foreground">{priceTotalLabel(plan.price_value, getInstallments(plan))}</p>
                                 )}
-                                <p className="text-xs text-muted-foreground">{perClassLabel(plan.price_value, plan.credits)}</p>
                               </div>
                             </div>
                             <div className="flex flex-col items-end gap-2">
@@ -275,13 +274,6 @@ export default function ManagePlansAdmin() {
                   <Input type="number" min={1} value={dialog.form.credits} onChange={(e) => setField("credits", Number(e.target.value))} className="h-8 text-sm" />
                 </div>
               </div>
-              {/* Preview automático do preço por aula */}
-              {dialog.form.price_value > 0 && dialog.form.credits >= 1 && (
-                <p className="text-xs text-muted-foreground bg-muted/50 rounded-lg px-3 py-2">
-                  Preço por aula (considerando todas as aulas do período):{" "}
-                  <strong>{perClassLabel(dialog.form.price_value, dialog.form.credits)}</strong>
-                </p>
-              )}
 
               <div>
                 <Label className="text-xs mb-1 block">Duração do plano *</Label>
