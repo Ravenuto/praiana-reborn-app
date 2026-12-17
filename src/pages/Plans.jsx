@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import RaissaBlobs from "@/components/shared/RaissaBlobs";
 import SectionHeader from "@/components/shared/SectionHeader";
 import useReveal from "@/hooks/useReveal";
-import { durationShort, getDurationDays, getInstallments, priceMain, priceTotalLabel, perClassLabel } from "@/lib/planDuration";
+import { durationShort, getDurationDays, getInstallments, priceMain, priceTotalLabel } from "@/lib/planDuration";
 
 const WHATSAPP_NUMBER = "5521999999999";
 
@@ -82,7 +82,7 @@ export default function Plans() {
                     </p>
                   )}
                   <p className="text-xs mt-1 text-muted-foreground">
-                    {perClassLabel(plan.price_value, plan.credits)} · {durationShort(getDurationDays(plan))}
+                    {durationShort(getDurationDays(plan))}
                   </p>
                 </div>
                 {plan.benefits?.length > 0 && (
